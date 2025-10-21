@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SalonOS - Professional Booking</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <style>
+        /* COMPLETE CSS FROM OUR PREVIOUS WORKING CALENDAR */
+        /* I'm including the full CSS to ensure it works */
+        :root {
+            --primary: #C0397A;
+            --primary-dark: #A52C6B;
+            --primary-light: #E8A4C5;
+            --secondary: #2D3748;
+            --secondary-light: #4A5568;
+            --accent: #667eea;
+            --accent-light: #a3bffa;
+            --light: #F7FAFC;
+            --white: #FFFFFF;
+            --gray-100: #F7FAFC;
+            --gray-200: #EDF2F7;
+            --gray-300: #E2E8F0;
+            --gray-400: #CBD5E0;
+            --gray-500: #A0AEC0;
+            --gray-600: #718096;
+            --gray-700: #4A5568;
+            --gray-800: #2D3748;
+            --success: #48BB78;
+            --warning: #ED8936;
+            --danger: #F56565;
+            --border-radius: 12px;
+            --border-radius-sm: 8px;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: var(--secondary);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .platform-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: var(--white);
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            min-height: 90vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Styles */
+        .header {
+            background: var(--white);
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--gray-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .branding {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .platform-logo {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .client-logo {
+            width: 140px;
+            height: 45px;
+            background: var(--gray-100);
+            border-radius: var(--border-radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray-600);
+            font-size: 14px;
+            font-weight: 600;
+            border: 2px dashed var(--gray-400);
+        }
+
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            flex: 1;
+            height: calc(100vh - 140px);
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--gray-800);
+            color: white;
+            padding: 25px 0;
+        }
+
+        .sidebar-section {
+            padding: 0 20px;
+            margin-bottom: 30px;
+        }
+
+        .sidebar-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 8px;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            color: var(--gray-300);
+            text-decoration: none;
+            border-radius: var(--border-radius-sm);
+            transition: var(--transition);
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Calendar Container */
+        .calendar-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--white);
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .calendar-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .calendar-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .view-toggle {
+            display: flex;
+            background: var(--gray-200);
+            border-radius: var(--border-radius-sm);
+            padding: 4px;
+        }
+
+        .view-toggle button {
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .view-toggle button.active {
+            background: var(--white);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-button, .today-button {
+            padding: 8px 16px;
+            border: 1px solid var(--gray-300);
+            background: var(--white);
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+        }
+
+        /* Calendar Grid */
+        .calendar-grid {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .week-header {
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            background: var(--gray-100);
+            border-bottom: 1px solid var(--gray-300);
+        }
+
+        .time-column-header, .day-header {
+            padding: 15px 10px;
+            text-align: center;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        .day-header {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .day-name {
+            font-size: 14px;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+            color: var(--gray-600);
+        }
+
+        .day-date {
+            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .day-header.today .day-date {
+            background: var(--primary);
+            color: white;
+        }
+
+        .week-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 60px repeat(7, 1fr);
+            overflow-y: auto;
+        }
+
+        .time-slots {
+            grid-column: 1;
+        }
+
+        .time-slot {
+            height: 60px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: flex-start;
+            justify-content: flex-end;
+            padding: 5px 10px;
+            font-size: 12px;
+            color: var(--gray-600);
+        }
+
+        .day-column {
+            border-right: 1px solid var(--gray-200);
+            position: relative;
+        }
+
+        .hour-slot {
+            height: 60px;
+            border-bottom: 1px solid var(--gray-200);
+            position: relative;
+        }
+
+        .calendar-event {
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            border-radius: var(--border-radius-sm);
+            padding: 8px;
+            font-size: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            z-index: 1;
+        }
+
+        .event-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .event-secondary { background: linear-gradient(135deg, var(--accent), #764ba2); color: white; }
+        .event-success { background: linear-gradient(135deg, var(--success), #38a169); color: white; }
+        .event-warning { background: linear-gradient(135deg, var(--warning), #dd6b20); color: white; }
+
+        .event-title {
+            font-weight: 600;
+            margin-bottom: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .event-time {
+            font-size: 10px;
+            opacity: 0.9;
+        }
+
+        /* Quick Stats */
+        .quick-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            padding: 20px 30px;
+            background: var(--gray-100);
+            border-top: 1px solid var(--gray-300);
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-primary .stat-icon { background: rgba(192, 57, 122, 0.1); color: var(--primary); }
+        .stat-secondary .stat-icon { background: rgba(102, 126, 234, 0.1); color: var(--accent); }
+        .stat-success .stat-icon { background: rgba(72, 187, 120, 0.1); color: var(--success); }
+        .stat-warning .stat-icon { background: rgba(237, 137, 54, 0.1); color: var(--warning); }
+
+        .stat-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-info p {
+            font-size: 14px;
+            color: var(--gray-600);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            width: 500px;
+            max-width: 90%;
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--gray-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 20px;
+            cursor: pointer;
+            color: var(--gray-600);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--gray-300);
+            border-radius: var(--border-radius-sm);
+            font-size: 16px;
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--gray-300);
+            color: var(--gray-700);
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1f2937;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(255,255,255,0.8);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .loading.active { display: flex; }
+    </style>
+</head>
+<body>
+    <div class="platform-container">
+        <!-- Header -->
+        <div class="header">
+            <div class="branding">
+                <div class="platform-logo">
+                    <i class="fas fa-calendar-alt"></i>
+                    SalonOS
+                </div>
+                <div class="client-logo" id="clientLogo">
+                    Demo Salon
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <div class="sidebar-section">
+                    <ul class="sidebar-menu">
+                        <li><a href="#" class="active"><i class="fas fa-calendar-day"></i> Calendar</a></li>
+                        <li><a href="#"><i class="fas fa-users"></i> Clients</a></li>
+                        <li><a href="#"><i class="fas fa-concierge-bell"></i> Services</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Calendar Container -->
+            <div class="calendar-container">
+                <!-- Calendar Header -->
+                <div class="calendar-header">
+                    <h2 class="calendar-title" id="calendarTitle">October 2023</h2>
+                    <div class="calendar-controls">
+                        <div class="view-toggle">
+                            <button class="active">Week</button>
+                            <button>Day</button>
+                            <button>Month</button>
+                        </div>
+                        <div class="calendar-nav">
+                            <button class="nav-button" id="prevWeek">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <button class="today-button" id="todayBtn">Today</button>
+                            <button class="nav-button" id="nextWeek">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calendar Grid -->
+                <div class="calendar-grid">
+                    <!-- Week Header -->
+                    <div class="week-header">
+                        <div class="time-column-header">Time</div>
+                        <!-- Days will be populated by JavaScript -->
+                    </div>
+
+                    <!-- Week Grid -->
+                    <div class="week-grid">
+                        <!-- Time slots will be populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="quick-stats">
+                    <div class="stat-card stat-primary">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="todayAppointments">0</h3>
+                            <p>Today's Appointments</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-secondary">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="weeklyRevenue">0</h3>
+                            <p>Weekly Revenue (MAD)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-success">
+                        <div class="stat-icon">
+                            <i class="fas fa-user-clock"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="avgDuration">0</h3>
+                            <p>Avg. Duration (min)</p>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-warning">
+                        <div class="stat-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div class="stat-info">
+                            <h3 id="topService">-</h3>
+                            <p>Most Popular Service</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Appointment Modal -->
+    <div class="modal" id="appointmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">New Appointment</h3>
+                <button class="modal-close" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Client Phone</label>
+                    <input type="text" class="form-control" id="clientPhone" placeholder="+212612345678">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Client Name</label>
+                    <input type="text" class="form-control" id="clientName" placeholder="Client name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Service</label>
+                    <select class="form-control" id="serviceSelect">
+                        <option value="">Select a service</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date & Time</label>
+                    <input type="text" class="form-control" id="modalDateTime">
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-outline" id="cancelBooking">Cancel</button>
+                    <button class="btn btn-primary" id="confirmBooking">Create Appointment</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- Loading -->
+    <div class="loading" id="loading">Loading...</div>
+
+    <script>
+        // Configuration
+        const CONFIG = {
+            salonId: 'demo-salon-1',
+            backendUrl: window.location.origin // Same origin since we're serving from backend
+        };
+
+        // Global state
+        let currentDate = new Date();
+        let appointments = [];
+        let services = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCalendar();
+            setupEventListeners();
+            loadInitialData();
+        });
+
+        async function loadInitialData() {
+            showLoading('Loading salon data...');
+            
+            try {
+                // Load services
+                const servicesResponse = await fetch(`${CONFIG.backendUrl}/api/salons/${CONFIG.salonId}/services`);
+                services = await servicesResponse.json();
+                populateServicesDropdown();
+                
+                // Load appointments
+                await loadAppointments();
+                
+                hideLoading();
+                showToast('System loaded successfully!', 'success');
+                
+            } catch (error) {
+                console.error('Failed to load initial data:', error);
+                hideLoading();
+                showToast('Failed to load data. Using demo mode.', 'warning');
+                // Fallback to demo data
+                initializeDemoMode();
+            }
+        }
+
+        async function loadAppointments() {
+            try {
+                const weekStart = getWeekStart(currentDate);
+                const weekEnd = new Date(weekStart);
+                weekEnd.setDate(weekEnd.getDate() + 7);
+                
+                const response = await fetch(
+                    `${CONFIG.backendUrl}/api/salons/${CONFIG.salonId}/appointments?startDate=${weekStart.toISOString()}&endDate=${weekEnd.toISOString()}`
+                );
+                
+                appointments = await response.json();
+                renderCalendar();
+                updateStats();
+                
+            } catch (error) {
+                console.error('Failed to load appointments:', error);
+                throw error;
+            }
+        }
+
+        function initializeCalendar() {
+            renderWeekHeader();
+            renderTimeSlots();
+        }
+
+        function renderWeekHeader() {
+            const weekHeader = document.querySelector('.week-header');
+            
+            // Clear existing days (keep time column)
+            while (weekHeader.children.length > 1) {
+                weekHeader.removeChild(weekHeader.lastChild);
+            }
+            
+            const weekDates = getWeekDates(currentDate);
+            
+            // Update calendar title
+            const title = weekDates[0].toLocaleDateString('en-US', { 
+                month: 'long', 
+                year: 'numeric'
+            });
+            document.getElementById('calendarTitle').textContent = title;
+            
+            // Add day headers
+            weekDates.forEach(date => {
+                const dayHeader = document.createElement('div');
+                dayHeader.className = 'day-header';
+                
+                const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
+                const dayDate = date.getDate();
+                
+                // Check if this is today
+                const today = new Date();
+                if (date.toDateString() === today.toDateString()) {
+                    dayHeader.classList.add('today');
+                }
+                
+                dayHeader.innerHTML = `
+                    <div class="day-name">${dayName}</div>
+                    <div class="day-date">${dayDate}</div>
+                `;
+                
+                weekHeader.appendChild(dayHeader);
+            });
+        }
+
+        function renderTimeSlots() {
+            const weekGrid = document.querySelector('.week-grid');
+            weekGrid.innerHTML = '';
+            
+            // Create time slots column
+            const timeSlots = document.createElement('div');
+            timeSlots.className = 'time-slots';
+            
+            for (let hour = 8; hour < 20; hour++) {
+                const timeSlot = document.createElement('div');
+                timeSlot.className = 'time-slot';
+                timeSlot.textContent = hour <= 12 ? `${hour}:00 AM` : `${hour - 12}:00 PM`;
+                timeSlots.appendChild(timeSlot);
+            }
+            
+            weekGrid.appendChild(timeSlots);
+            
+            // Create day columns
+            for (let i = 0; i < 7; i++) {
+                const dayColumn = document.createElement('div');
+                dayColumn.className = 'day-column';
+                dayColumn.dataset.dayIndex = i;
+                
+                for (let hour = 8; hour < 20; hour++) {
+                    const hourSlot = document.createElement('div');
+                    hourSlot.className = 'hour-slot';
+                    hourSlot.dataset.hour = hour;
+                    hourSlot.dataset.dayIndex = i;
+                    
+                    hourSlot.addEventListener('click', function() {
+                        const dayIndex = parseInt(this.dataset.dayIndex);
+                        const hour = parseInt(this.dataset.hour);
+                        
+                        const weekDates = getWeekDates(currentDate);
+                        const selectedDate = weekDates[dayIndex];
+                        selectedDate.setHours(hour, 0, 0, 0);
+                        
+                        openAppointmentModal(selectedDate);
+                    });
+                    
+                    dayColumn.appendChild(hourSlot);
+                }
+                
+                weekGrid.appendChild(dayColumn);
+            }
+        }
+
+        function renderCalendar() {
+            // Clear existing events
+            document.querySelectorAll('.calendar-event').forEach(event => event.remove());
+            
+            appointments.forEach(event => {
+                placeEventOnCalendar(event);
+            });
+        }
+
+        function placeEventOnCalendar(event) {
+            const eventStart = new Date(event.start);
+            const eventEnd = new Date(event.end);
+            
+            // Calculate position and dimensions
+            const dayIndex = (eventStart.getDay() + 6) % 7; // Convert to Mon-Sun week
+            const startHour = eventStart.getHours() + (eventStart.getMinutes() / 60);
+            const endHour = eventEnd.getHours() + (eventEnd.getMinutes() / 60);
+            const duration = endHour - startHour;
+            
+            // Find the day column
+            const dayColumns = document.querySelectorAll('.day-column');
+            const dayColumn = dayColumns[dayIndex];
+            
+            if (!dayColumn) return;
+            
+            // Calculate position (each hour is 60px)
+            const top = (startHour - 8) * 60;
+            const height = duration * 60;
+            
+            // Create event element
+            const eventElement = document.createElement('div');
+            eventElement.className = `calendar-event ${event.type || 'event-primary'}`;
+            eventElement.style.top = `${top}px`;
+            eventElement.style.height = `${height}px`;
+            eventElement.innerHTML = `
+                <div class="event-title">${event.title}</div>
+                <div class="event-time">${formatTime(eventStart)} - ${formatTime(eventEnd)}</div>
+            `;
+            
+            eventElement.addEventListener('click', function(e) {
+                e.stopPropagation();
+                // In future, you can add edit functionality here
+                showToast(`Appointment: ${event.clientName} - ${event.service}`, 'info');
+            });
+            
+            dayColumn.appendChild(eventElement);
+        }
+
+        function populateServicesDropdown() {
+            const serviceSelect = document.getElementById('serviceSelect');
+            serviceSelect.innerHTML = '<option value="">Select a service</option>';
+            
+            services.forEach(service => {
+                const option = document.createElement('option');
+                option.value = service.id;
+                option.textContent = `${service.name} - ${service.duration}min - ${service.price} MAD`;
+                serviceSelect.appendChild(option);
+            });
+        }
+
+        function setupEventListeners() {
+            // Navigation
+            document.getElementById('prevWeek').addEventListener('click', () => navigateWeek(-1));
+            document.getElementById('nextWeek').addEventListener('click', () => navigateWeek(1));
+            document.getElementById('todayBtn').addEventListener('click', goToToday);
+            
+            // Modal
+            document.getElementById('closeModal').addEventListener('click', closeModal);
+            document.getElementById('cancelBooking').addEventListener('click', closeModal);
+            document.getElementById('confirmBooking').addEventListener('click', handleBooking);
+            
+            // Initialize Flatpickr
+            flatpickr("#modalDateTime", {
+                enableTime: true,
+                dateFormat: "Y-m-d H:i",
+                minDate: "today"
+            });
+        }
+
+        async function handleBooking() {
+            const clientPhone = document.getElementById('clientPhone').value;
+            const clientName = document.getElementById('clientName').value;
+            const serviceId = document.getElementById('serviceSelect').value;
+            const datetime = document.getElementById('modalDateTime').value;
+            
+            if (!clientPhone || !clientName || !serviceId || !datetime) {
+                showToast('Please fill all fields', 'warning');
+                return;
+            }
+            
+            const service = services.find(s => s.id === serviceId);
+            if (!service) {
+                showToast('Please select a valid service', 'warning');
+                return;
+            }
+            
+            const startTime = new Date(datetime);
+            const endTime = new Date(startTime.getTime() + service.duration * 60000);
+            
+            const appointmentData = {
+                clientId: `client-${Date.now()}`,
+                serviceId: serviceId,
+                staffId: '1', // Default staff
+                startTime: startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                status: 'scheduled',
+                price: service.price,
+                paymentMethod: 'cash'
+            };
+            
+            try {
+                showLoading('Creating appointment...');
+                
+                const response = await fetch(`${CONFIG.backendUrl}/api/salons/${CONFIG.salonId}/appointments`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(appointmentData)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    showToast('Appointment created successfully!', 'success');
+                    closeModal();
+                    await loadAppointments(); // Refresh calendar
+                } else {
+                    throw new Error(result.error);
+                }
+                
+            } catch (error) {
+                console.error('Booking error:', error);
+                showToast('Failed to create appointment', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function openAppointmentModal(date) {
+            document.getElementById('modalDateTime').value = date.toISOString().slice(0, 16);
+            document.getElementById('appointmentModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('appointmentModal').classList.remove('active');
+            // Reset form
+            document.getElementById('clientPhone').value = '';
+            document.getElementById('clientName').value = '';
+            document.getElementById('serviceSelect').value = '';
+        }
+
+        function navigateWeek(direction) {
+            currentDate.setDate(currentDate.getDate() + (direction * 7));
+            loadAppointments();
+        }
+
+        function goToToday() {
+            currentDate = new Date();
+            loadAppointments();
+        }
+
+        function updateStats() {
+            // Simple stats calculation
+            const today = new Date().toDateString();
+            const todayApps = appointments.filter(apt => new Date(apt.start).toDateString() === today);
+            
+            document.getElementById('todayAppointments').textContent = todayApps.length;
+            
+            const weeklyRevenue = appointments.reduce((sum, apt) => sum + (apt.price || 0), 0);
+            document.getElementById('weeklyRevenue').textContent = weeklyRevenue;
+            
+            const avgDuration = services.length > 0 ? 
+                services.reduce((sum, service) => sum + service.duration, 0) / services.length : 0;
+            document.getElementById('avgDuration').textContent = Math.round(avgDuration);
+            
+            // Find most popular service
+            if (appointments.length > 0) {
+                const serviceCount = {};
+                appointments.forEach(apt => {
+                    serviceCount[apt.service] = (serviceCount[apt.service] || 0) + 1;
+                });
+                const topService = Object.keys(serviceCount).reduce((a, b) => 
+                    serviceCount[a] > serviceCount[b] ? a : b
+                );
+                document.getElementById('topService').textContent = topService;
+            }
+        }
+
+        // Utility functions
+        function getWeekDates(date) {
+            const weekStart = getWeekStart(date);
+            const weekDates = [];
+            
+            for (let i = 0; i < 7; i++) {
+                const day = new Date(weekStart);
+                day.setDate(weekStart.getDate() + i);
+                weekDates.push(day);
+            }
+            
+            return weekDates;
+        }
+
+        function getWeekStart(date) {
+            const day = date.getDay();
+            const diff = date.getDate() - day + (day === 0 ? -6 : 1);
+            return new Date(date.setDate(diff));
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('en-US', { 
+                hour: 'numeric', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.display = 'block';
+            
+            // Add type-based styling
+            toast.style.background = type === 'error' ? '#F56565' : 
+                                   type === 'warning' ? '#ED8936' : 
+                                   type === 'success' ? '#48BB78' : '#1f2937';
+            
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        function showLoading(message) {
+            const loading = document.getElementById('loading');
+            loading.textContent = message;
+            loading.classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+
+        // Demo mode fallback
+        function initializeDemoMode() {
+            services = [
+                { id: '1', name: 'Manicure Classique', duration: 45, price: 120 },
+                { id: '2', name: 'Pédicure Luxe', duration: 60, price: 150 }
+            ];
+            populateServicesDropdown();
+            renderCalendar();
+        }
+    </script>
+</body>
+</html>
